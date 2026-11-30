@@ -1,0 +1,130 @@
+/* =========================================
+   БАЗОВІ СТИЛІ ТА КАРКАС
+   ========================================= */
+* { box-sizing: border-box; }
+body { 
+  margin: 0; 
+  font-family: system-ui, -apple-system, sans-serif; 
+  background: #f5f6f8; 
+  color: #1a1a1a; /* Темний текст */
+}
+
+.app { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.app__title { margin-bottom: 24px; color: #111; }
+.app__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+
+/* =========================================
+   ЗАГАЛЬНА ОБГОРТКА ВІДЖЕТІВ (WidgetShell)
+   ========================================= */
+.widget { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.05); margin-top: 16px; border: 1px solid #eee; }
+.widget__title { margin: 0; font-size: 1.1rem; color: #222; }
+.widget__subtitle { margin: 4px 0 0; color: #777; font-size: .85rem; }
+.widget__body { margin-top: 16px; }
+
+/* =========================================
+   KPI КАРТКИ
+   ========================================= */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 16px; }
+.kpi-card { padding: 16px; border-radius: 10px; background: #fafafa; border-left: 5px solid #ccc; transition: transform 0.2s; }
+.kpi-card:hover { transform: translateY(-2px); }
+.kpi-card--up { border-left-color: #2e9e5b; }
+.kpi-card--down { border-left-color: #d64545; }
+.kpi-card__title { margin: 0; font-size: .8rem; color: #666; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+.kpi-card__value { margin: 8px 0; font-size: 1.6rem; font-weight: 800; color: #111; }
+.kpi-card__change { font-size: .9rem; font-weight: 500; }
+.kpi-card--up .kpi-card__change { color: #2e9e5b; }
+.kpi-card--down .kpi-card__change { color: #d64545; }
+
+/* =========================================
+   ЛІЧИЛЬНИК (Counter) - НОВІ КНОПКИ
+   ========================================= */
+.counter { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.counter__label { margin: 0; font-size: 1rem; color: #555; }
+.counter__controls { display: flex; align-items: center; gap: 16px; }
+
+/* Кнопки + та - */
+.counter__controls button { 
+  width: 44px; 
+  height: 44px; 
+  font-size: 1.5rem; 
+  font-weight: bold;
+  color: #333;
+  background-color: #f0f0f0; 
+  border: 1px solid #ddd; 
+  border-radius: 10px; 
+  cursor: pointer; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.counter__controls button:hover { 
+  background-color: #e2e2e2; 
+  border-color: #ccc;
+  transform: scale(1.05); 
+}
+.counter__controls button:active { 
+  transform: scale(0.95); 
+}
+
+/* Цифра посередині */
+.counter__value { 
+  font-size: 2rem; 
+  font-weight: 800; 
+  min-width: 50px; 
+  text-align: center; 
+  color: #1a1a1a;
+}
+
+/* Кнопка "Скинути" */
+.counter__reset { 
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #d64545;
+  background-color: transparent;
+  border: 1px solid #d64545;
+  border-radius: 8px;
+  cursor: pointer; 
+  transition: all 0.2s ease;
+}
+.counter__reset:hover {
+  background-color: #d64545;
+  color: white;
+}
+
+/* =========================================
+   ПЕРЕМИКАЧ ТЕМИ (ThemeToggle)
+   ========================================= */
+.theme-box { border-radius: 10px; padding: 16px; transition: background 0.3s, color 0.3s; }
+.theme-box--light { background: #fcfcfc; color: #111; border: 1px solid #eee; }
+.theme-box--dark  { background: #1f2430; color: #f0f0f0; border: 1px solid #333; }
+.theme-box__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 600; }
+
+/* Кнопка Перемкнути */
+.toggle-btn {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #fff;
+  background-color: #4a90e2;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toggle-btn:hover {
+  background-color: #357abd;
+}
+
+/* =========================================
+   СПИСОК З ФІЛЬТРОМ (FilteredList)
+   ========================================= */
+.filtered-list__label { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; font-weight: 500; color: #444; }
+.filtered-list__label select { padding: 6px 10px; border-radius: 6px; border: 1px solid #ccc; outline: none; }
+.filtered-list__items { list-style: none; padding: 0; margin: 0; }
+.filtered-list__item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+.filtered-list__item:last-child { border-bottom: none; }
+.filtered-list__amount { color: #555; font-weight: 600; font-variant-numeric: tabular-nums; }
+.filtered-list__empty { color: #999; text-align: center; padding: 20px; font-style: italic; }
