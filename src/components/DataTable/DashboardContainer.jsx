@@ -1,103 +1,105 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import DataTable from './DataTable';
 import KpiCard from '../KpiCard/KpiCard';
+import FilterPanel from '../FilterPanel/FilterPanel';
+import { useFetch } from '../../hooks/useFetch';
+import { useDebounce } from '../../hooks/useDebounce';
+
+const API_URLS = [
+  'https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=300&MRV=1',
+  'https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&per_page=300&MRV=1',
+  'https://api.worldbank.org/v2/country/all/indicator/SP.DYN.LE00.IN?format=json&per_page=300&MRV=1',
+];
 
 export default function DashboardContainer() {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
+  const [minGdp, setMinGdp] = useState('0');
+  const [sortBy, setSortBy] = useState('name_asc');
 
-  const [sortField, setSortField] = useState('name');
-  const [sortDirection, setSortDirection] = useState('asc');
+  const debouncedSearch = useDebounce(search, 400);
 
-  useEffect(() => {
-    let isMounted = true;
+  const { data: allData, loading, error } = useFetch(API_URLS);
 
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+  const gdpData = allData?.[0];
+  const unData = allData?.[1];
+  const lifeData = allData?.[2];
 
-        const urls = [
-          'https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=300&MRV=1',
-          'https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&per_page=300&MRV=1',
-          'https://api.worldbank.org/v2/country/all/indicator/SP.DYN.LE00.IN?format=json&per_page=300&MRV=1',
-        ];
+  const mergedData = useMemo(() => {
+    if (!gdpData?.[1] || !unData?.[1] || !lifeData?.[1]) return [];
 
-        const responses = await Promise.all(urls.map(url => fetch(url)));
-        
-        responses.forEach(res => {
-          if (!res.ok) throw new Error('Помилка мережі при запиті до Світового банку');
-        });
+    const gdpArr = gdpData[1];
+    const unArr = unData[1];
+    const lifeArr = lifeData[1];
 
-        const jsonData = await Promise.all(responses.map(res => res.json()));
+    const unMap = new Map(unArr.map(i => [i.countryiso3code, i.value]));
+    const lifeMap = new Map(lifeArr.map(i => [i.countryiso3code, i.value]));
 
-        const gdpData = jsonData[0][1] || [];
-        const unemploymentData = jsonData[1][1] || [];
-        const lifeExpData = jsonData[2][1] || [];
+    return gdpArr
+      .filter(item => item.value !== null && item.countryiso3code)
+      .map(item => ({
+        id: item.countryiso3code,
+        name: item.country.value,
+        gdp: item.value,
+        unemployment: unMap.get(item.countryiso3code) ?? null,
+        lifeExpectancy: lifeMap.get(item.countryiso3code) ?? null,
+        year: item.date,
+      }));
+  }, [gdpData, unData, lifeData]);
 
-        const unemploymentMap = new Map(unemploymentData.map(item => [item.countryiso3code, item.value]));
-        const lifeExpMap = new Map(lifeExpData.map(item => [item.countryiso3code, item.value]));
+  const filteredAndSortedData = useMemo(() => {
+    let result = [...mergedData];
 
-        const combinedData = gdpData
-          .filter(item => item.value !== null && item.countryiso3code)
-          .map(item => ({
-            id: item.countryiso3code,
-            name: item.country.value,
-            gdp: item.value,
-            unemployment: unemploymentMap.get(item.countryiso3code) ?? null,
-            lifeExpectancy: lifeExpMap.get(item.countryiso3code) ?? null,
-            year: item.date,
-          }));
+    if (debouncedSearch) {
+      const lowerSearch = debouncedSearch.toLowerCase();
+      result = result.filter(item => item.name.toLowerCase().includes(lowerSearch));
+    }
 
-        if (isMounted) setData(combinedData);
-      } catch (err) {
-        if (isMounted) setError(err.message);
-      } finally {
-        if (isMounted) setLoading(false);
+    const gdpLimit = Number(minGdp);
+    if (gdpLimit > 0) {
+      result = result.filter(item => item.gdp >= gdpLimit);
+    }
+
+    const [field, direction] = sortBy.split('_');
+    result.sort((a, b) => {
+      let valA = a[field];
+      let valB = b[field];
+
+      if (valA === null) return 1;
+      if (valB === null) return -1;
+
+      if (typeof valA === 'string') {
+        return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
       }
-    };
+      return direction === 'asc' ? valA - valB : valB - valA;
+    });
 
-    fetchData();
-    return () => { isMounted = false; };
-  }, []);
+    return result;
+  }, [mergedData, debouncedSearch, minGdp, sortBy]);
 
-  const handleSort = (field) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
-  };
-
-  const sortedData = [...data].sort((a, b) => {
-    let valA = a[sortField];
-    let valB = b[sortField];
-
-    if (valA === null) return 1;
-    if (valB === null) return -1;
-
-    if (typeof valA === 'string') {
-      return sortDirection === 'asc' 
-        ? valA.localeCompare(valB) 
-        : valB.localeCompare(valA);
-    }
-    return sortDirection === 'asc' ? valA - valB : valB - valA;
-  });
-
-  const totalCountries = data.length;
-  const totalGdp = data.reduce((sum, item) => sum + (Number(item.gdp) || 0), 0);
+  const totalCountries = filteredAndSortedData.length;
+  const totalGdp = filteredAndSortedData.reduce((sum, item) => sum + (Number(item.gdp) || 0), 0);
   const totalGdpTrillions = (totalGdp / 1e12).toFixed(2); 
-  
-  const avgLifeExp = data.length > 0 
-    ? (data.reduce((sum, item) => sum + (Number(item.lifeExpectancy) || 0), 0) / data.length).toFixed(1)
+  const avgLifeExp = filteredAndSortedData.length > 0 
+    ? (filteredAndSortedData.reduce((sum, item) => sum + (Number(item.lifeExpectancy) || 0), 0) / filteredAndSortedData.length).toFixed(1)
     : 0;
+
+  const handleReset = () => {
+    setSearch('');
+    setMinGdp('0');
+    setSortBy('name_asc');
+  };
 
   return (
     <div className="dashboard-container">
-      <div className="kpi-grid">
-        <KpiCard title="Країн у базі" value={totalCountries} change="World Bank" trend="up" />
+      <FilterPanel 
+        search={search} setSearch={setSearch}
+        minGdp={minGdp} setMinGdp={setMinGdp}
+        sortBy={sortBy} setSortBy={setSortBy}
+        onReset={handleReset}
+      />
+
+      <div className="kpi-grid" style={{ marginTop: '20px' }}>
+        <KpiCard title="Країн знайдено" value={totalCountries} change="З фільтрами" trend="up" />
         <KpiCard title="Сумарний ВВП" value={`$${totalGdpTrillions} T`} change="Реальні дані" trend="up" />
         <KpiCard title="Сер. тривалість життя" value={`${avgLifeExp} років`} change="Реальні дані" trend="up" />
       </div>
@@ -105,12 +107,12 @@ export default function DashboardContainer() {
       <div className="widget">
         <h2 className="widget__title">Країни світу (Світовий Банк)</h2>
         <DataTable 
-          data={sortedData} 
+          data={filteredAndSortedData} 
           loading={loading} 
           error={error}
-          sortField={sortField}
-          sortDirection={sortDirection}
-          onSort={handleSort}
+          sortField={sortBy.split('_')[0]}
+          sortDirection={sortBy.split('_')[1]}
+          onSort={() => {}}
         />
       </div>
     </div>
