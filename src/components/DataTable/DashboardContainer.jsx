@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
 import DataTable from './DataTable';
-import KpiCard from '../KpiCard/KpiCard';
 import FilterPanel from '../FilterPanel/FilterPanel';
 import ChartWidget from '../ChartWidget/ChartWidget';
 import { useFetch } from '../../hooks/useFetch';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useDashboardStore } from '../../store/useDashboardStore';
+
+// Імпортуємо наші нові компоненти з дизайн-системи
+import { KpiCard } from '../../ui/molecules/KpiCard';
+import { Button } from '../../ui/atoms/Button';
 
 const API_URLS = [
   'https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=300&MRV=1',
@@ -13,14 +16,12 @@ const API_URLS = [
   'https://api.worldbank.org/v2/country/all/indicator/SP.DYN.LE00.IN?format=json&per_page=300&MRV=1',
 ];
 
-// Коди країн, які треба виключити
 const EXCLUDED_CODES = ['RUS'];
 
 export default function DashboardContainer() {
   const { search, minGdp, sortBy, setSearch, setMinGdp, setSortBy, resetFilters } = useDashboardStore();
   
   const debouncedSearch = useDebounce(search, 400);
-
   const { data: allData, loading, error } = useFetch(API_URLS);
 
   const gdpData = allData?.[0];
@@ -42,8 +43,6 @@ export default function DashboardContainer() {
     return gdpArr
       .filter(item => {
         if (item.value === null || !item.countryiso3code) return false;
-        
-        // Перевірка на виключені коди (росія)
         if (EXCLUDED_CODES.includes(item.countryiso3code)) return false;
 
         const name = item.country.value;
@@ -108,16 +107,37 @@ export default function DashboardContainer() {
         onReset={resetFilters}
       />
 
-      <div className="kpi-grid" style={{ marginTop: '20px' }}>
-        <KpiCard title="Країн знайдено" value={totalCountries} change="З фільтрами" trend="up" />
-        <KpiCard title="Сумарний ВВП" value={`$${totalGdpTrillions} T`} change="Реальні дані" trend="up" />
-        <KpiCard title="Сер. тривалість життя" value={`${avgLifeExp} років`} change="Реальні дані" trend="up" />
+      {/* Оновлена сітка KPI-карток */}
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
+        gap: 'var(--space-4)', 
+        marginTop: 'var(--space-4)' 
+      }}>
+        <KpiCard title="Країн знайдено" value={totalCountries} change="За фільтрами" isPositive={true} />
+        <KpiCard title="Сумарний ВВП" value={`$${totalGdpTrillions} T`} change="Реальні дані" isPositive={true} />
+        <KpiCard title="Сер. тривалість життя" value={`${avgLifeExp} років`} change="Реальні дані" isPositive={true} />
       </div>
 
-      <ChartWidget data={filteredAndSortedData} />
+      <div style={{ marginTop: 'var(--space-4)' }}>
+        <ChartWidget data={filteredAndSortedData} />
+      </div>
 
-      <div className="widget">
-        <h2 className="widget__title">Країни світу (Світовий Банк)</h2>
+      <div style={{ 
+        marginTop: 'var(--space-4)',
+        backgroundColor: 'var(--color-surface)',
+        borderRadius: 'var(--radius-lg)',
+        padding: 'var(--space-4)',
+        boxShadow: 'var(--shadow-sm)',
+        border: '1px solid var(--color-border)'
+      }}>
+        <h2 style={{ 
+          fontSize: 'var(--font-size-xl)', 
+          marginBottom: 'var(--space-3)',
+          color: 'var(--color-text-main)' 
+        }}>
+          Країни світу (Світовий Банк)
+        </h2>
         <DataTable 
           data={filteredAndSortedData} 
           loading={loading} 

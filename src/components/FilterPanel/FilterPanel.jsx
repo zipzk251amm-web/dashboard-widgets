@@ -1,3 +1,5 @@
+import { Button } from '../../ui/atoms/Button';
+
 export default function FilterPanel({ 
   search, setSearch, 
   minGdp, setMinGdp, 
@@ -6,28 +8,28 @@ export default function FilterPanel({
 }) {
   return (
     <div className="filter-panel">
-      <input 
-        type="text" 
-        placeholder="Пошук країни..." 
-        value={search} 
-        onChange={(e) => setSearch(e.target.value)} 
+      <input
+        type="text"
         className="filter-input"
+        placeholder="Пошук країни..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
       />
       
       <select 
+        className="filter-select" 
         value={minGdp} 
         onChange={(e) => setMinGdp(e.target.value)}
-        className="filter-select"
       >
         <option value="0">ВВП: Будь-який</option>
-        <option value="100000000000">ВВП: більше $100B</option>
-        <option value="1000000000000">ВВП: більше $1T</option>
+        <option value="100000000000">ВВП: &gt; $100 млрд</option>
+        <option value="1000000000000">ВВП: &gt; $1 трлн</option>
       </select>
 
       <select 
+        className="filter-select" 
         value={sortBy} 
         onChange={(e) => setSortBy(e.target.value)}
-        className="filter-select"
       >
         <option value="name_asc">Назва (А-Я)</option>
         <option value="name_desc">Назва (Я-А)</option>
@@ -35,7 +37,9 @@ export default function FilterPanel({
         <option value="gdp_asc">ВВП (від меншого)</option>
       </select>
 
-      <button onClick={onReset} className="filter-reset-btn">Скинути</button>
+      <Button variant="secondary" onClick={onReset}>
+        Скинути
+      </Button>
     </div>
   );
 }

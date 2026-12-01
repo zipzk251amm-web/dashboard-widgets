@@ -1,0 +1,54 @@
+/* src/styles/tokens.css */
+:root {
+  /* Кольори - Світла тема */
+  --color-primary: #2563eb;       
+  --color-primary-hover: #1d4ed8;
+  --color-bg-main: #f8fafc;       
+  --color-surface: #ffffff;       
+  --color-text-main: #0f172a;     
+  --color-text-muted: #64748b;    
+  --color-border: #e2e8f0;        
+  
+  --color-success: #10b981;       
+  --color-danger: #ef4444;        
+
+  /* Типографіка */
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-size-sm: 0.875rem;  
+  --font-size-base: 1rem;    
+  --font-size-lg: 1.25rem;   
+  --font-size-xl: 1.5rem;    
+  --font-size-xxl: 2rem;     
+
+  /* Відступи */
+  --space-1: 0.25rem; 
+  --space-2: 0.5rem;  
+  --space-3: 1rem;    
+  --space-4: 1.5rem;  
+  --space-5: 2rem;    
+
+  /* Радіуси та Тіні */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+/* Темна тема */
+[data-theme="dark"] {
+  --color-bg-main: #0f172a !important;
+  --color-surface: #1e293b !important;
+  --color-text-main: #f8fafc !important;
+  --color-text-muted: #94a3b8 !important;
+  --color-border: #334155 !important;
+  --color-primary: #3b82f6 !important; 
+}
+
+body {
+  background-color: var(--color-bg-main) !important;
+  color: var(--color-text-main) !important;
+  font-family: var(--font-family);
+  margin: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
