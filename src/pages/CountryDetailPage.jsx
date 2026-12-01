@@ -1,10 +1,12 @@
 import { useParams, Link } from 'react-router-dom';
 import { useFetch } from '../hooks/useFetch';
-import { useTheme } from '../context/ThemeContext';
+import { useDashboardStore } from '../store/useDashboardStore';
 
 export default function CountryDetailPage() {
   const { code } = useParams();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, favorites, toggleFavorite } = useDashboardStore();
+
+  const isFavorite = favorites.includes(code);
 
   const url = `https://api.worldbank.org/v2/country/${code}?format=json`;
   const { data, loading, error } = useFetch(url);
@@ -23,7 +25,16 @@ export default function CountryDetailPage() {
       
       {data && data[1] && data[1].length > 0 ? (
         <div className="widget">
-          <h2 className="widget__title">Деталі країни: {data[1][0].name}</h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h2 className="widget__title">Деталі країни: {data[1][0].name}</h2>
+            <button 
+              onClick={() => toggleFavorite(code)}
+              className={`fav-btn ${isFavorite ? 'active' : ''}`}
+            >
+              {isFavorite ? '★ В обраному' : '☆ Додати до обраного'}
+            </button>
+          </div>
+          
           <div className="details-grid">
             <div className="detail-item">
               <strong>Регіон:</strong> <span>{data[1][0].region.value}</span>

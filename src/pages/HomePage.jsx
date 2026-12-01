@@ -1,8 +1,8 @@
 import DashboardContainer from '../components/DataTable/DashboardContainer';
-import { useTheme } from '../context/ThemeContext';
+import { useDashboardStore } from '../store/useDashboardStore';
 
 export default function HomePage() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useDashboardStore();
 
   return (
     <div className={`page ${theme}`}>

@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom';
+import { useDashboardStore } from '../../store/useDashboardStore';
 
 export default function DataTable({ 
   data, loading, error, sortField, sortDirection, onSort 
 }) {
   const navigate = useNavigate();
+  const { favorites, toggleFavorite } = useDashboardStore();
 
   if (loading) return <p className="state-msg">⏳ Завантаження даних...</p>;
   if (error) return <p className="state-msg state-msg--error">❌ Помилка: {error}</p>;
@@ -26,6 +28,7 @@ export default function DataTable({
       <table className="data-table">
         <thead>
           <tr>
+            <th></th>
             <th onClick={() => onSort('name')} className="sortable">Країна {getSortIcon('name')}</th>
             <th onClick={() => onSort('gdp')} className="sortable">ВВП {getSortIcon('gdp')}</th>
             <th onClick={() => onSort('unemployment')} className="sortable">Безробіття {getSortIcon('unemployment')}</th>
@@ -34,19 +37,25 @@ export default function DataTable({
           </tr>
         </thead>
         <tbody>
-          {data.map((item) => (
-            <tr 
-              key={item.id} 
-              onClick={() => navigate(`/country/${item.id}`)} // ДРІЛДАУН!
-              style={{ cursor: 'pointer' }}
-            >
-              <td>{item.name}</td>
-              <td>{formatGdp(item.gdp)}</td>
-              <td>{item.unemployment !== null ? `${item.unemployment.toFixed(1)}%` : '—'}</td>
-              <td>{item.lifeExpectancy !== null ? item.lifeExpectancy.toFixed(1) : '—'}</td>
-              <td>{item.year}</td>
-            </tr>
-          ))}
+          {data.map((item) => {
+            const isFavorite = favorites.includes(item.id);
+            return (
+              <tr key={item.id}>
+                <td onClick={(e) => { e.stopPropagation(); toggleFavorite(item.id); }} style={{ cursor: 'pointer' }}>
+                  <span className={`star ${isFavorite ? 'active' : ''}`}>
+                    {isFavorite ? '★' : '☆'}
+                  </span>
+                </td>
+                <td onClick={() => navigate(`/country/${item.id}`)} style={{ cursor: 'pointer', color: '#4a90e2' }}>
+                  {item.name}
+                </td>
+                <td>{formatGdp(item.gdp)}</td>
+                <td>{item.unemployment !== null ? `${item.unemployment.toFixed(1)}%` : '—'}</td>
+                <td>{item.lifeExpectancy !== null ? item.lifeExpectancy.toFixed(1) : '—'}</td>
+                <td>{item.year}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

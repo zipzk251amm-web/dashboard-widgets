@@ -1,9 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import DataTable from './DataTable';
 import KpiCard from '../KpiCard/KpiCard';
 import FilterPanel from '../FilterPanel/FilterPanel';
+import ChartWidget from '../ChartWidget/ChartWidget';
 import { useFetch } from '../../hooks/useFetch';
 import { useDebounce } from '../../hooks/useDebounce';
+import { useDashboardStore } from '../../store/useDashboardStore';
 
 const API_URLS = [
   'https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=300&MRV=1',
@@ -11,11 +13,12 @@ const API_URLS = [
   'https://api.worldbank.org/v2/country/all/indicator/SP.DYN.LE00.IN?format=json&per_page=300&MRV=1',
 ];
 
-export default function DashboardContainer() {
-  const [search, setSearch] = useState('');
-  const [minGdp, setMinGdp] = useState('0');
-  const [sortBy, setSortBy] = useState('name_asc');
+// Коди країн, які треба виключити
+const EXCLUDED_CODES = ['RUS'];
 
+export default function DashboardContainer() {
+  const { search, minGdp, sortBy, setSearch, setMinGdp, setSortBy, resetFilters } = useDashboardStore();
+  
   const debouncedSearch = useDebounce(search, 400);
 
   const { data: allData, loading, error } = useFetch(API_URLS);
@@ -34,8 +37,21 @@ export default function DashboardContainer() {
     const unMap = new Map(unArr.map(i => [i.countryiso3code, i.value]));
     const lifeMap = new Map(lifeArr.map(i => [i.countryiso3code, i.value]));
 
+    const excludeWords = /total|income|dividend|members|area|world|only|north america|european union|euro area|south asia|east asia|latin america|sub-saharan|middle east|central asia|pacific|caribbean|africa/i;
+
     return gdpArr
-      .filter(item => item.value !== null && item.countryiso3code)
+      .filter(item => {
+        if (item.value === null || !item.countryiso3code) return false;
+        
+        // Перевірка на виключені коди (росія)
+        if (EXCLUDED_CODES.includes(item.countryiso3code)) return false;
+
+        const name = item.country.value;
+        const hasBadSymbols = name.includes('&') || name.includes('(') || name.includes(')');
+        const hasBadWords = excludeWords.test(name);
+        
+        return !hasBadSymbols && !hasBadWords;
+      })
       .map(item => ({
         id: item.countryiso3code,
         name: item.country.value,
@@ -83,19 +99,13 @@ export default function DashboardContainer() {
     ? (filteredAndSortedData.reduce((sum, item) => sum + (Number(item.lifeExpectancy) || 0), 0) / filteredAndSortedData.length).toFixed(1)
     : 0;
 
-  const handleReset = () => {
-    setSearch('');
-    setMinGdp('0');
-    setSortBy('name_asc');
-  };
-
   return (
     <div className="dashboard-container">
       <FilterPanel 
         search={search} setSearch={setSearch}
         minGdp={minGdp} setMinGdp={setMinGdp}
         sortBy={sortBy} setSortBy={setSortBy}
-        onReset={handleReset}
+        onReset={resetFilters}
       />
 
       <div className="kpi-grid" style={{ marginTop: '20px' }}>
@@ -103,6 +113,8 @@ export default function DashboardContainer() {
         <KpiCard title="Сумарний ВВП" value={`$${totalGdpTrillions} T`} change="Реальні дані" trend="up" />
         <KpiCard title="Сер. тривалість життя" value={`${avgLifeExp} років`} change="Реальні дані" trend="up" />
       </div>
+
+      <ChartWidget data={filteredAndSortedData} />
 
       <div className="widget">
         <h2 className="widget__title">Країни світу (Світовий Банк)</h2>
